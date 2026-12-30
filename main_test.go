@@ -17,7 +17,9 @@ func TestScrape(t *testing.T) {
 	upstream := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		w.WriteHeader(http.StatusPartialContent)
-		fmt.Fprint(w, r.URL.RequestURI())
+		if _, err := fmt.Fprint(w, r.URL.RequestURI()); err != nil {
+			t.Errorf("writing upstream response: %v", err)
+		}
 	}))
 	upstream.TLS = &tls.Config{ClientAuth: tls.RequireAnyClientCert}
 	upstream.StartTLS()
